@@ -1,9 +1,16 @@
-import React from 'react'
+import React from "react";
 
-const Input = () => {
+const Input = ({ value, onChange, placeholder, type = "text" }) => {
   return (
-    <div>Input</div>
-  )
-}
+    <input
+      type={type}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      required
+      className="w-full border-b border-gray-300 py-3 outline-none focus:border-black"
+    />
+  );
+};
 
-export default Input
+export default Input;

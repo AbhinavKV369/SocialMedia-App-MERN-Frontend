@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../../hooks/useAuth.jsx";
+import Spinner from "../../components/ui/spinner.jsx";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const { login } = useAuthContext();
   const navigate = useNavigate();
@@ -13,9 +15,10 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault();
     setErr(null);
+    setLoading(true);
 
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       navigate("/");
     } catch (error) {
       const message = error.response?.data?.message;
@@ -26,6 +29,8 @@ export default function Login() {
       } else {
         setErr(message || "Login failed");
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -73,8 +78,14 @@ export default function Login() {
 
           <button
             type="submit"
-            className="w-full py-3 bg-black text-white rounded-md hover:bg-gray-900">
-            Login
+            disabled={loading}
+            className={`w-full py-3 rounded-md flex justify-center items-center
+              ${
+                loading
+                  ? "bg-gray-800 cursor-not-allowed"
+                  : "bg-black hover:bg-gray-900"
+              } text-white`}>
+            {loading ? <Spinner size={20} /> : "Sign In"}
           </button>
 
           <div className="text-center space-y-2">
