@@ -1,35 +1,43 @@
 import axios from "axios";
 
-const baseURL = import.meta.env.VITE_CLIENT_BASE_URL;
+const baseURL = import.meta.env.VITE_CLIENT_BASE_URL || "";
 
 const axiosInstance = axios.create({
   baseURL,
-  withCredentials: true, 
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const attachTokenToken =(getAccessToken) =>{
-  axios.interceptors.request.use((config) => {
+// We'll attach Authorization header per-request by a request interceptor
+export const attachTokenToRequest = (getAccessToken) => {
+  axiosInstance.interceptors.request.use((config) => {
     const token = getAccessToken();
-    if(token) config.headers.Authorization = `Bearer ${token}`;
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   });
-}
+};
 
-
-
-// Add a response interceptor
-axios.interceptors.response.use(function onFulfilled(response) {
-    // Any status code that lie within the range of 2xx cause this function to trigger
-    // Do something with response data
-    return response;
-  }, function onRejected(error) {
-    // Any status codes that falls outside the range of 2xx cause this function to trigger
-    // Do something with response error
-    return Promise.reject(error);
-  });
-
+// Response interceptor to handle 401 -> attempt single refresh and retry
+export const setupRefreshInterceptor = (getAccessToken, setAccessToken, tryRefresh) => {
+  axiosInstance.interceptors.response.use(
+    (res) => res,
+    async (error) => {
+      const originalRequest = error.config;
+      if (error.response?.status === 401 && !originalRequest._retry) {
+        originalRequest._retry = true;
+        // try refresh token using provided tryRefresh
+        const newToken = await tryRefresh();
+        if (newToken) {
+          setAccessToken(newToken);
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          return axiosInstance(originalRequest);
+        }
+      }
+      return Promise.reject(error);
+    }
+  );
+};
 
 export default axiosInstance;

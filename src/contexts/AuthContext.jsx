@@ -1,11 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useCallback, useState } from "react";
+import React, { createContext, useCallback, useEffect, useState } from "react";
 import * as authApi from "../api/authApi";
 
 export const AuthContext = createContext(null);
 
 export default function AuthProvider({ children }) {
- 
   const [user, setUser] = useState(null);
   const [accessToken, setAccessToken] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -46,18 +45,22 @@ export default function AuthProvider({ children }) {
     } finally {
       setRefreshing(false);
     }
-  },[]) ;
+  }, []);
+
+  useEffect(() => {
+    refreshAccessToken();
+  }, [refreshAccessToken]);
 
   const value = {
     user,
+    setUser,
     accessToken,
+    setAccessToken,
     loading,
     refreshing,
     login,
     logout,
     refreshAccessToken,
-    setUser,
-    setAccessToken,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

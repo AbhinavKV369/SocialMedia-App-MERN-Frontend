@@ -18,6 +18,7 @@ import ProtectedRoutes from "./routes/ProtectedRoutes.jsx";
 
 
 function AppInner() {
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
